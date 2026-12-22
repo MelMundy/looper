@@ -1,56 +1,93 @@
 <!DOCTYPE html>
-<html lang="en-GB"><head><meta charset="utf-8"><title>YouTube part looper</title>
-<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;700&display=swap">
+<html lang="en-GB"><head><meta charset="utf-8"><title>Looper</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="theme-color" content="#d63a78">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700&family=DM+Sans:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#3a0b14;--deep:#280710;--ink:#fff1e6;--soft:#e9b9b4;--surf:#a5dcc8;--red:#e8402f;--line:#6b2a33}
+:root{color-scheme:light;--ink:#4a0826;--pane:#fff1f3;--soft:#f7cfd9;--hot:#b3155a}
 *{box-sizing:border-box;min-width:0}
-body{margin:0 auto;max-width:1000px;padding:22px 16px 40px;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif}
-h1{font-size:clamp(30px,5vw,42px);line-height:1.05;margin:0 0 16px}h2{font-size:20px;margin:26px 0 10px}p{margin:8px 0}
-button,select,input{font:inherit;color:inherit;min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--deep)}
-button{cursor:pointer}button:hover{border-color:var(--surf)}:focus-visible{outline:3px solid var(--surf);outline-offset:2px}
-[aria-pressed=true]{background:var(--surf);color:#280710}.red{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row input:not([type=checkbox]){flex:1 1 220px}.soft{color:var(--soft);font-size:15px}
-#box{aspect-ratio:16/9;max-height:56vh;width:100%;background:#000;margin-top:14px}#box iframe,#box>div{width:100%;height:100%;display:block;border:0}
-#bar{position:relative;height:64px;background:var(--surf);touch-action:pan-y;cursor:crosshair;overflow:hidden}
-#sel{position:absolute;inset-block:0;background:var(--red);border-inline:4px solid #280710}#sel.off{opacity:.4}#pos{position:absolute;inset-block:0;width:3px;background:#280710}
-.times{display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}.edge b{width:70px;font-variant-numeric:tabular-nums}.edge span{width:42px}.edge{margin-bottom:8px}
-.check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:22px;height:22px;min-height:0;accent-color:var(--surf)}
-ul{list-style:none;margin:10px 0;padding:0}li{display:flex;gap:8px;margin-bottom:6px}li button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}
-#bar{height:84px}#grid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#count{position:absolute;inset:0;display:grid;place-items:center;font-size:64px;font-weight:700;line-height:1;pointer-events:none;color:#280710}#count:not(:empty){background:#fff1e6d9}
-#map{position:relative;height:24px;background:var(--deep);cursor:pointer;touch-action:none;overflow:hidden}#win{position:absolute;inset-block:0;min-width:6px;background:#a5dcc866;border:2px solid var(--surf)}#mpart{position:absolute;inset-block:8px;min-width:3px;background:var(--red)}
-.gapt{margin-top:10px}#bpm{flex:0 0 96px!important;width:96px}#cv{accent-color:var(--surf);flex:0 1 160px!important;padding:0}button:disabled{opacity:.45;cursor:default}
+body{margin:0;background:#d63a78;color:var(--ink);font:500 16px/1.4 "DM Sans",system-ui,sans-serif}
+#haze{position:fixed;inset:0;width:100%;height:100%;z-index:-1;will-change:transform}
+main{max-width:1500px;margin:auto;padding:20px clamp(14px,2.4vw,32px) 32px;display:flex;flex-direction:column;gap:18px}
+h1,.big,#pct{font-family:Syne,"DM Sans",sans-serif;font-weight:700;line-height:1;margin:0}h1{font-size:40px}h2{font-size:18px;margin:0;font-weight:700}p{margin:0}
+button,select,input{font:inherit;color:inherit;min-height:44px;border:0;border-radius:23px;background:var(--soft);padding:0 16px}
+button,summary{cursor:pointer}button:hover{background:#f1b6c6}:focus-visible{outline:3px solid var(--ink);outline-offset:2px}button:disabled{opacity:.5;cursor:default}
+[aria-pressed=true],.hot{background:var(--hot)!important;color:#fff;font-weight:700}.dark{background:var(--ink)!important;color:var(--pane);font-weight:700}
+.pane{background:var(--pane);border-radius:22px;padding:18px 20px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.num{font-variant-numeric:tabular-nums}
+.cols{display:flex;flex-wrap:wrap;gap:18px 22px;align-items:flex-start}.l{flex:999 1 560px}.r{flex:1 1 320px}.l,.r{display:flex;flex-direction:column;gap:16px}
+#open{flex:1 1 300px;display:flex;background:var(--pane);border-radius:28px;padding:4px}#open input{flex:1;background:none;min-height:46px}#open:focus-within{outline:3px solid var(--ink)}#open input:focus-visible{outline:0}
+#msg{color:#fff;background:var(--ink);border-radius:18px;padding:9px 16px;max-width:380px}
+#box{position:relative;aspect-ratio:16/9;max-height:max(220px,40vh);width:100%;background:#2b0416;border-radius:22px;overflow:hidden}#box iframe,#box>div{width:100%;height:100%;display:block;border:0}
+#box>#empty{position:absolute;inset:0;display:grid;place-items:center;background:#5c0d33;color:#ffe3e0;font:700 clamp(24px,4vw,40px)/1.1 Syne,sans-serif;text-align:center;padding:20px}#box>#empty[hidden]{display:none}
+#bar{position:relative;height:92px;background:var(--soft);border-radius:14px;touch-action:pan-y;cursor:crosshair;overflow:hidden}
+#blocks i{position:absolute;top:0;height:54px;border-radius:12px;padding:0 10px;font:700 16px/54px "DM Sans",sans-serif;white-space:nowrap;overflow:hidden;pointer-events:none}
+#sel{position:absolute;inset-block:0;background:#b3155a40;border-inline:4px solid var(--ink)}#sel.off{opacity:.35}#pos{position:absolute;inset-block:0;width:3px;background:#2b0416;box-shadow:0 0 0 2px var(--pane)}
+#grid{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#count{position:absolute;inset:0;display:grid;place-items:center;font:700 70px/1 Syne,sans-serif;pointer-events:none;color:var(--hot)}#count:not(:empty){background:#fff1f3e6}
+#map{position:relative;height:24px;margin-top:6px;background:var(--soft);border-radius:12px;cursor:pointer;touch-action:none;overflow:hidden}#win{position:absolute;inset-block:0;min-width:8px;border:3px solid var(--ink);border-radius:12px}#mpart{position:absolute;inset-block:8px;min-width:4px;background:var(--hot)}
+.times{display:flex;gap:12px;font-size:15px;margin-top:6px}.times span{flex:none}.times span:nth-child(2){flex:1;text-align:center}
+.edges{justify-content:space-between;gap:10px 18px}.edges button{padding:0 14px;min-width:44px}.edges b{min-width:58px;text-align:center}
+#deck{display:flex;flex-wrap:wrap;gap:16px 26px;align-items:center;--o:0}
+#play{flex:none;width:112px;height:112px;border-radius:50%;font-size:24px;box-shadow:0 0 0 calc(var(--o)*15px) #ff8fb0a6;margin:6px}
+#beat{flex:none;display:flex;flex-direction:column;align-items:center;gap:9px}
+#lamp{width:50px;height:50px;border-radius:50%;border:5px solid var(--ink);background:#7a1230;position:relative;box-shadow:0 0 calc(var(--o)*34px) calc(var(--o)*9px) #ff3b2f}
+#lamp::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff 0 12%,#ff5a45 42%,#e01f1a);opacity:var(--o)}
+#dots{display:flex;gap:6px;height:10px}#dots i{width:10px;height:10px;border-radius:50%;background:#e3a3b5}#dots i.on{background:var(--hot)}#dots i.on:first-child{background:#e01f1a}
+#where{flex:1 1 180px}.big{font-size:clamp(32px,4vw,48px);overflow-wrap:anywhere;margin-bottom:6px}
+#pct{font-size:84px;color:var(--hot);margin:2px 0 12px}#speeds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px;background:var(--soft);border-radius:26px;padding:4px}#speeds button{padding:0}
+.check{display:flex;gap:10px;align-items:center;min-height:44px}#speeds+.check{margin-top:8px}.check input{width:22px;height:22px;min-height:0;accent-color:var(--hot);flex:none}
+ul{list-style:none;margin:8px 0;padding:0}#parts li{display:flex;gap:4px;margin-bottom:4px}#parts .go{flex:1;min-height:48px;display:flex;align-items:center;gap:12px;text-align:left;background:none;padding:4px 12px}#parts .go:hover,#parts .now{background:var(--soft)}
+#parts .go i{flex:none;width:24px;height:24px;border-radius:50%}#parts .go b{display:block;overflow-wrap:anywhere;line-height:1.2}#parts .go span span{font-size:15px}#parts .del{background:none;padding:0;width:44px;font-size:22px}#parts .del:hover{background:var(--soft)}
+#save{flex-wrap:nowrap}#save input{flex:1}#save button{flex:none}
+details{padding:0!important}summary{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:58px;padding:0 20px;list-style:none;border-radius:22px}summary::-webkit-details-marker{display:none}summary b{font-size:18px}
+.set{padding:0 20px 20px;display:flex;flex-direction:column;gap:12px}#bpm{width:92px}#cv{accent-color:var(--hot);flex:1 1 120px;padding:0}
+#recent{display:flex;gap:12px;overflow-x:auto;margin-bottom:0;padding:4px}#recent button{width:188px;padding:0;border-radius:14px;overflow:hidden;text-align:left;display:flex;flex-direction:column;height:100%}#recent li{flex:none}#recent img{display:block;width:188px;height:106px;object-fit:cover;background:#5c0d33}#recent span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:8px 12px 10px;font-size:15px}
 </style></head><body>
-<h1>YouTube part looper</h1>
-<form class="row" id="open"><input id="link" placeholder="Paste a YouTube link" aria-label="YouTube link"><button class="red">Open</button></form>
-<p id="msg" class="soft" role="status">Paste a link to start.</p>
-<div id="box"><div id="yt"></div></div>
-<div id="bar"><div id="sel"></div><canvas id="grid"></canvas><div id="pos"></div><div id="count" aria-hidden="true"></div></div>
+<svg id="haze" viewBox="0 0 1280 940" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><filter id="hz" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="46"/></filter><filter id="hs" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="34 7"/></filter></defs>
+<g filter="url(#hz)"><ellipse cx="180" cy="120" rx="420" ry="190" fill="#ff8fb0"/><ellipse cx="1120" cy="180" rx="330" ry="260" fill="#ffb59a"/><ellipse cx="980" cy="800" rx="460" ry="210" fill="#a81a5e"/><ellipse cx="140" cy="820" rx="360" ry="220" fill="#f0608f"/><ellipse cx="640" cy="520" rx="260" ry="330" fill="#e8557f"/></g>
+<g filter="url(#hs)" opacity=".75" fill="none"><path d="M-40 250C300 150 700 300 1320 90" stroke="#ffe0dc" stroke-width="16"/><path d="M-40 300C340 200 720 350 1320 140" stroke="#ff9db8" stroke-width="22"/><path d="M-40 890C360 800 800 960 1320 760" stroke="#ff86a8" stroke-width="26"/><path d="M-40 780C360 690 800 850 1320 650" stroke="#ffc9c0" stroke-width="10"/></g></svg>
+<main>
+<div class="row" style="gap:12px 28px"><h1>looper</h1><form id="open"><input id="link" placeholder="Paste a YouTube link" aria-label="YouTube link"><button class="dark">Open</button></form><p id="msg" role="status">Paste a link to start.</p></div>
+<div class="cols"><div class="l">
+<div id="box"><div id="yt"></div><div id="empty">Paste a song above,<br>or pick a recent one below</div></div>
+<div class="pane"><div id="bar"><div id="blocks"></div><div id="sel"></div><canvas id="grid"></canvas><div id="pos"></div><div id="count" aria-hidden="true"></div></div>
 <div id="map" hidden><div id="mpart"></div><div id="win"></div></div>
-<div class="times soft"><span id="now">0:00.0</span><span id="hint">Drag across the bar to pick a part</span><span id="len">0:00.0</span></div>
-<div class="row gapt"><button id="zp">Zoom to part (Z)</button><button id="zi" aria-label="Zoom in">Zoom +</button><button id="zo" aria-label="Zoom out">Zoom −</button><button id="zw">Whole song</button></div>
-<div class="row" style="margin-top:12px"><button id="play" class="red">Play / stop</button><button id="loop" aria-pressed="true">Loop on</button><button id="back">Back to start of part</button><span id="reps" class="soft"></span></div>
-<h2>Part</h2>
-<div class="row edge"><span>Start</span><b id="ta"></b><button data-n="a,-0.1" aria-label="Start earlier">−</button><button data-n="a,0.1" aria-label="Start later">+</button><button id="setA">Set here (A)</button></div>
-<div class="row edge"><span>End</span><b id="tb"></b><button data-n="b,-0.1" aria-label="End earlier">−</button><button data-n="b,0.1" aria-label="End later">+</button><button id="setB">Set here (B)</button></div>
-<div class="row"><label class="row">Before each repeat <select id="gap"><option value="0">No pause</option><option value="c">Count-in, 1 bar</option><option value="1">1 sec pause</option><option value="2">2 sec pause</option><option value="4">4 sec pause</option></select></label><label class="row">Click volume <input id="cv" type="range" min="0" max="100" value="60"></label></div>
-<h2>Tempo and beats</h2>
-<p id="tmsg" class="soft" role="status">While the song plays, tap along starting on beat 1 of a bar. 8 taps or more is best, and it works slowed down too.</p>
-<div class="row"><button id="tap" class="red">Tap the beat (T)</button><label class="row">BPM <input id="bpm" type="number" min="30" max="300" step="any"></label><button id="half">Half</button><button id="dbl">Double</button><label class="row">Beats in a bar <select id="sig"><option>3</option><option selected>4</option><option>6</option></select></label></div>
-<div class="row gapt"><span>Beat lines</span><button data-g="-0.02">Earlier</button><button data-g="0.02">Later</button><button id="one">Beat 1 is here</button><label class="check"><input type="checkbox" id="snap">Snap to the beat</label></div>
-<div class="row gapt"><span>From the part’s start, loop</span><button data-b="1">1 bar</button><button data-b="2">2 bars</button><button data-b="4">4 bars</button><button data-b="8">8 bars</button></div>
-<h2>Speed</h2><div class="row" id="speeds"></div>
-<label class="check"><input type="checkbox" id="train">Go up a speed every 4 repeats, until 100%</label>
-<h2>Saved parts</h2><form class="row" id="save"><input id="nm" maxlength="60" placeholder="Name, e.g. solo bar 1 to 4" aria-label="Part name"><button>Save this part</button></form><ul id="parts"></ul>
-<h2>Recent videos</h2><ul id="recent"></ul>
-<p class="soft">Keys: space plays and stops, A and B set the start and end, L turns the loop on or off, T taps the tempo, Z zooms to the part, left and right skip 2 seconds. If you’ve clicked the video, click the page first.</p>
+<div class="times num"><span id="now">0:00.0</span><span id="hint">Drag across the bar to pick a part</span><span id="len">0:00.0</span></div>
+</div>
+<div class="pane" id="deck"><button id="play" class="hot">Play</button><div id="beat"><div id="lamp"></div><div id="dots" aria-hidden="true"></div><button id="tempo">Set tempo</button></div>
+<div id="where"><p class="big" id="cur">No song yet</p><p class="num" id="curt"></p><p id="reps"></p></div>
+<div class="row"><button id="loop" aria-pressed="true">Loop on</button><button id="back">Back to start</button></div></div>
+<div class="pane"><div class="row edges"><div class="row"><span>Start</span><button data-n="a,-0.1" aria-label="Start earlier">−</button><b id="ta" class="num"></b><button data-n="a,0.1" aria-label="Start later">+</button><button id="setA">Set here (A)</button></div>
+<div class="row"><span>End</span><button data-n="b,-0.1" aria-label="End earlier">−</button><b id="tb" class="num"></b><button data-n="b,0.1" aria-label="End later">+</button><button id="setB">Set here (B)</button></div></div>
+<div class="row" style="margin-top:10px"><span>Zoom</span><button id="zp">Zoom to part</button><button id="zi" aria-label="Zoom in">+</button><button id="zo" aria-label="Zoom out">−</button><button id="zw">Whole song</button></div></div>
+</div><div class="r">
+<section class="pane"><h2>Speed</h2><div id="pct">100%</div><div id="speeds"></div><label class="check"><input type="checkbox" id="train">Go up a speed every 4 repeats, until 100%</label></section>
+<section class="pane"><h2>Parts</h2><ul id="parts"></ul><form class="row" id="save"><input id="nm" maxlength="60" placeholder="Name this part" aria-label="Part name"><button class="dark">Save</button></form></section>
+<details class="pane" id="setup"><summary><b>Song set-up</b><span id="sum"></span></summary><div class="set">
+<p id="tmsg" role="status">While the song plays, tap along starting on beat 1 of a bar. 8 taps or more is best, and it works slowed down too.</p>
+<div class="row"><button id="tap" class="hot">Tap the beat (T)</button><label class="row">BPM <input id="bpm" type="number" min="30" max="300" step="any"></label><button id="half">Half</button><button id="dbl">Double</button></div>
+<label class="row">Beats in a bar <select id="sig"><option>3</option><option selected>4</option><option>6</option></select></label>
+<div class="row"><span>Beat lines</span><button data-g="-0.02">Earlier</button><button data-g="0.02">Later</button><button id="one">Beat 1 is here</button></div>
+<label class="check"><input type="checkbox" id="snap">Snap to the beat</label>
+<div class="row"><span>From the part’s start, loop</span><button data-b="1">1 bar</button><button data-b="2">2 bars</button><button data-b="4">4 bars</button><button data-b="8">8 bars</button></div>
+<label class="row">Before each repeat <select id="gap"><option value="0">No pause</option><option value="c">Count-in, 1 bar</option><option value="1">1 sec pause</option><option value="2">2 sec pause</option><option value="4">4 sec pause</option></select></label>
+<label class="row">Click volume <input id="cv" type="range" min="0" max="100" value="60"></label></div></details>
+</div></div>
+<section class="pane"><h2>Recent videos</h2><ul id="recent"></ul></section>
+<p class="pane" style="font-size:15px">Keys: space plays and stops, A and B set the start and end, L turns the loop on or off, T taps the tempo, Z zooms to the part, left and right skip 2 seconds. If you’ve clicked the video, click the page first.</p>
+</main>
 <script>
 {
 const $=i=>document.getElementById(i),clamp=(v,l,h)=>Math.min(h,Math.max(l,v));
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 const fmt=t=>{const d=Math.round(t*10);return Math.floor(d/600)+':'+String(Math.floor(d%600/10)).padStart(2,'0')+'.'+d%10};
-let P,ready=false,id='',want='',dur=0,a=0,b=0,loop=true,parts=[],reps=0,wait=0,drag=null,rate=1,rates=[.25,.5,.75,1,1.25],hold=0,bpm=0,beat0=0,sig=4,snapOn=false,view=[0,1],taps=[],lat=.12,called=0,ac=null,clicks=[],cnt=null;
+let P,ready=false,id='',want='',dur=0,a=0,b=0,loop=true,parts=[],reps=0,wait=0,drag=null,rate=1,rates=[.25,.5,.75,1,1.25],hold=0,bpm=0,beat0=0,sig=4,snapOn=false,view=[0,1],taps=[],lat=.12,called=0,ac=null,clicks=[],cnt=null,ck={w:0,t:0},shown='',seen='';
+const INK=[['#ffab8a','#4a0826'],['#6b3fa0','#fff'],['#c2185b','#fff'],['#4a0826','#fff'],['#ff86a8','#4a0826'],['#1f6480','#fff']],ink=(p,i)=>INK[(p.c??i)%INK.length],same=p=>Math.abs(p.a-a)<.02&&Math.abs(p.b-b)<.02,calm=matchMedia('(prefers-reduced-motion: reduce)');
+function playPart(p){audio();cancel();pick(p.a,p.b);if(p.b>view[1]||p.a<view[0])zoomPart();run()}
+// YouTube reports its position in small steps, so the light runs on a smoothed clock that follows it
+function smooth(){const w=performance.now()/1000,t=now(),p=ck.t+(w-ck.w)*rate,e=t-p;ck={w,t:Math.abs(e)>.35?t:p+e*.08};return ck.t}
+function light(st){let q=-1;if(cnt)q=(performance.now()-cnt.t)/cnt.st;else if(bpm&&dur&&st===1)q=((smooth()-beat0)/beat()%sig+sig)%sig;
+  const i=q<0?-1:Math.floor(q)%sig,f=q-Math.floor(q);$('deck').style.setProperty('--o',i<0?0:calm.matches?.7:(Math.max(0,1-f*1.7)*(i?.75:1)).toFixed(2));
+  const d=$('dots');if(d.children.length!==(bpm?sig:0))d.replaceChildren(...Array.from({length:bpm?sig:0},()=>document.createElement('i')));[...d.children].forEach((x,k)=>x.className=k===i?'on':'')}
 const vid=s=>{s=s.trim();if(/^[\w-]{11}$/.test(s))return s;try{const u=new URL(/^https?:/.test(s)?s:'https://'+s),h=u.hostname.replace(/^(www|m|music)\./,'');
   const v=h==='youtu.be'?u.pathname.slice(1,12):/^youtube(-nocookie)?\.com$/.test(h)?u.searchParams.get('v')||(u.pathname.match(/^\/(?:shorts|embed|live)\/([\w-]{11})/)||[])[1]:'';return/^[\w-]{11}$/.test(v||'')?v:''}catch{return''}};
 const now=()=>dur?P.getCurrentTime()||0:0,seek=t=>{P.seekTo(t,true);hold=Date.now()+400};
@@ -73,7 +110,7 @@ function tap(){if(!dur)return;if(P.getPlayerState()!==1){$('tmsg').textContent='
   let p=0,q=0;ks.forEach((x,i)=>{p+=(x-km)*(taps[i].w-wm);q+=(x-km)**2});const per=p/q*rate,first=!bpm;
   bpm=clamp(Math.round(6000/per)/100,30,300);beat0=av(taps.map(x=>x.t))-km*beat();if(first)snapOn=true;$('tmsg').textContent=Math.round(bpm)+' BPM from '+m+' taps. If the lines drift later in the song, tap again near your part.';keep();ui()}
 function grid(){const c=$('grid'),r=devicePixelRatio||1,W=c.clientWidth,H=c.clientHeight;c.width=W*r;c.height=H*r;if(!bpm||!dur)return;const g=c.getContext('2d');g.scale(r,r);g.fillStyle='#280710';
-  const bp=beat()/span()*W;if(bp*sig<7)return;for(let i=Math.ceil((view[0]-beat0)/beat());beat0+i*beat()<=view[1];i++){const one=((i%sig)+sig)%sig===0;if(!one&&bp<7)continue;g.globalAlpha=one?.75:.45;g.fillRect((beat0+i*beat()-view[0])/span()*W-(one?1:.5),one?0:H*.65,one?2:1,H)}}
+  const bp=beat()/span()*W;if(bp*sig<7)return;for(let i=Math.ceil((view[0]-beat0)/beat());beat0+i*beat()<=view[1];i++){const one=((i%sig)+sig)%sig===0;if(!one&&bp<7)continue;g.globalAlpha=one?.75:.45;g.fillRect((beat0+i*beat()-view[0])/span()*W-(one?1:.5),one?56:H-20,one?2:1,H)}}
 function go(v){cancel();audio();taps=[];bpm=0;snapOn=false;want=v;id=v;dur=0;reps=0;parts=[];$('msg').textContent='Opening…';if(ready)P.loadVideoById(v);ui()}
 function begin(d){dur=d;const s=get('yt:'+id,{});parts=s.parts||[];a=clamp(s.a??0,0,d-.2);b=clamp(s.b??Math.min(d,15),a+.2,d);bpm=s.bpm||0;beat0=s.beat0||0;sig=s.sig||4;snapOn=!!s.snapOn;if(s.gap)$('gap').value=s.gap;view=[0,d];const r=P.getAvailablePlaybackRates().filter(x=>x<=1.25);if(r.length)rates=r;setRate(s.rate||1);
   const t=(P.getVideoData&&P.getVideoData().title)||id;$('msg').textContent=t;put('yt-recent',[{id,t},...get('yt-recent',[]).filter(x=>x.id!==id)].slice(0,12));if(a)seek(a);ui()}
@@ -86,15 +123,17 @@ function pick(x,y){const w=cancel();a=clamp(Math.min(x,y),0,dur-.2);b=clamp(Math
 function edge(w,t){if(!dur)return;const q=cancel();if(w==='a'){a=clamp(t,0,dur-.2);if(b<a+.2)b=dur}else{b=clamp(t,.2,dur);if(a>b-.2)a=0}reps=0;if(q)run();keep();ui()}
 function bars(m){if(!bpm||!dur)return;const s=near(a);pick(s,s+m*sig*beat());if(b-a<span()*.05||b>view[1])zoomPart()}
 const btn=(t,f,l)=>{const x=document.createElement('button');x.textContent=t;x.onclick=f;if(l)x.setAttribute('aria-label',l);return x},li=(...n)=>{const l=document.createElement('li');l.append(...n);return l};
-function sel(){$('ta').textContent=fmt(a);$('tb').textContent=fmt(b);$('sel').style.left=pc(a)+'%';$('sel').style.width=(dur?(b-a)/span()*100:0)+'%';
-  const z=dur&&span()<dur-.01;$('map').hidden=!z;$('hint').textContent=z?'Showing '+fmt(view[0])+' to '+fmt(view[1]):'Drag across the bar to pick a part';
+function sel(){$('blocks').replaceChildren(...parts.map((p,i)=>[p,i]).sort((x,y)=>(y[0].b-y[0].a)-(x[0].b-x[0].a)).map(([p,i])=>{const x=document.createElement('i'),k=ink(p,i);x.textContent=p.n;x.style.cssText='left:'+pc(p.a)+'%;width:'+(dur?(p.b-p.a)/span()*100:0)+'%;background:'+k[0]+';color:'+k[1]+((p.b-p.a)/span()<.03?';padding:0;text-indent:200px':'');return x}));
+  const c=parts.find(same);$('cur').textContent=!dur?'No song yet':c?c.n:'New part';$('curt').textContent=dur?fmt(a)+' to '+fmt(b):'';$('ta').textContent=fmt(a);$('tb').textContent=fmt(b);$('sel').style.left=pc(a)+'%';$('sel').style.width=(dur?(b-a)/span()*100:0)+'%';
+  const z=dur&&span()<dur-.01;$('map').hidden=!z;$('hint').textContent=z?'Showing '+fmt(view[0])+' to '+fmt(view[1]):parts.length?'Click a part to loop it, or drag for a new one':'Drag across the bar to pick a part';
   if(z){$('win').style.left=view[0]/dur*100+'%';$('win').style.width=span()/dur*100+'%';$('mpart').style.left=a/dur*100+'%';$('mpart').style.width=(b-a)/dur*100+'%'}grid()}
-function ui(){sel();if(document.activeElement!==$('bpm'))$('bpm').value=bpm?Math.round(bpm*10)/10:'';$('sig').value=sig;$('snap').checked=snapOn;const co=$('gap').options[1];co.disabled=!bpm;co.textContent=bpm?'Count-in, 1 bar':'Count-in (tap the tempo first)';document.querySelectorAll('[data-b],[data-g],#half,#dbl,#one,#snap').forEach(x=>x.disabled=!bpm);
+function ui(){sel();if(document.activeElement!==$('bpm'))$('bpm').value=bpm?Math.round(bpm*10)/10:'';$('sig').value=sig;$('snap').checked=snapOn;const co=$('gap').options[1];co.disabled=!bpm;$('pct').textContent=Math.round(rate*100)+'%';$('empty').hidden=!!id;$('tempo').textContent=bpm?Math.round(bpm)+' BPM':'Set tempo';$('sum').textContent=(bpm?Math.round(bpm)+' BPM':'Tempo not set')+($('gap').value==='c'&&bpm?', count-in on':'');co.textContent=bpm?'Count-in, 1 bar':'Count-in (tap the tempo first)';document.querySelectorAll('[data-b],[data-g],#half,#dbl,#one,#snap').forEach(x=>x.disabled=!bpm);
   $('sel').className=loop?'':'off';$('len').textContent=fmt(dur);$('loop').textContent=loop?'Loop on':'Loop off';$('loop').setAttribute('aria-pressed',loop);$('reps').textContent=reps?reps+(reps===1?' repeat':' repeats'):'';
   $('speeds').replaceChildren(...rates.map(r=>{const x=btn(Math.round(r*100)+'%',()=>{if(dur){setRate(r);keep()}});x.setAttribute('aria-pressed',r===rate);return x}));
-  $('parts').replaceChildren(...parts.map((p,i)=>li(btn(p.n+'  ·  '+fmt(p.a)+' to '+fmt(p.b),()=>{audio();cancel();pick(p.a,p.b);if(p.b>view[1]||p.a<view[0])zoomPart();run()}),btn('Delete',()=>{parts.splice(i,1);keep();ui()},'Delete '+p.n))));
-  $('recent').replaceChildren(...get('yt-recent',[]).map(r=>li(btn(r.t,()=>go(r.id)))))}
-setInterval(()=>{if(!ready||!id)return;if(!dur){const d=P.getDuration&&P.getDuration(),v=P.getVideoData&&P.getVideoData();if(d>0&&(!v||!v.video_id||v.video_id===id)&&[1,2].includes(P.getPlayerState()))begin(d);return}
+  const sg=JSON.stringify([parts,a,b,id]);if(sg!==shown){shown=sg;$('parts').replaceChildren(...parts.map((p,i)=>{const g=btn('',()=>playPart(p)),d=document.createElement('i'),m=document.createElement('b'),t=document.createElement('span'),q=document.createElement('span');g.className='go'+(same(p)?' now':'');d.style.background=ink(p,i)[0];m.textContent=p.n;t.className='num';t.textContent=fmt(p.a)+' to '+fmt(p.b);q.append(m,t);g.append(d,q);const x=btn('×',()=>{parts.splice(i,1);keep();ui()},'Delete '+p.n);x.className='del';return li(g,x)}));
+    if(!parts.length)$('parts').append(li('Nothing saved yet. Pick a part on the bar, name it and save it.'))}
+  const rec=get('yt-recent',[]),rs=JSON.stringify(rec);if(rs!==seen){seen=rs;$('recent').replaceChildren(...rec.map(r=>{const x=btn('',()=>{go(r.id);scrollTo({top:0})}),m=document.createElement('img'),t=document.createElement('span');m.alt='';m.loading='lazy';m.src='https://i.ytimg.com/vi/'+r.id+'/mqdefault.jpg';t.textContent=r.t;x.append(m,t);return li(x)}));if(!rec.length)$('recent').append(li('Songs you open will show up here.'))}}
+setInterval(()=>{if(!ready||!id)return;const st=P.getPlayerState?P.getPlayerState():-1,on=wait||st===1||st===3?'Stop':'Play';if($('play').textContent!==on)$('play').textContent=on;light(st);if(!dur){const d=P.getDuration&&P.getDuration(),v=P.getVideoData&&P.getVideoData();if(d>0&&(!v||!v.video_id||v.video_id===id)&&[1,2].includes(P.getPlayerState()))begin(d);return}
   const t=now();$('now').textContent=fmt(t);$('pos').style.left=pc(t)+'%';
   if(cnt){const i=Math.floor((performance.now()-cnt.t)/cnt.st);$('count').textContent=i>=0&&i<sig?i+1:'';if(!wait)cnt=null}else if($('count').textContent)$('count').textContent='';
   if((!loop||tapping())&&!drag&&P.getPlayerState()===1&&(t>view[1]||t<view[0]))setView(t,span());
@@ -104,7 +143,7 @@ const grab=e=>{const r=$('bar').getBoundingClientRect(),d=t=>Math.abs(e.clientX-
 $('bar').onpointerdown=e=>{if(!dur||e.button)return;drag={x:e.clientX,t:at(e),m:false,w:grab(e)};$('bar').setPointerCapture(e.pointerId)};
 $('bar').onpointermove=e=>{if(!drag){$('bar').style.cursor=dur&&grab(e)?'ew-resize':'crosshair';return}if(!drag.m&&Math.abs(e.clientX-drag.x)<6)return;drag.m=true;const t=at(e);
   if(drag.w==='a')a=clamp(snap(t),0,b-.2);else if(drag.w==='b')b=clamp(snap(t),a+.2,dur);else{a=clamp(snap(Math.min(t,drag.t)),0,dur-.2);b=clamp(snap(Math.max(t,drag.t)),a+(bpm&&snapOn?beat():.2),dur)}sel()};
-$('bar').onpointerup=()=>{const d=drag;drag=null;if(!d)return;if(d.m)pick(a,b);else{const w=cancel();if(d.t<a||d.t>=b)setLoop(false);seek(d.t);if(w)P.playVideo()}};
+$('bar').onpointerup=()=>{const d=drag;drag=null;if(!d)return;if(d.m)pick(a,b);else{const hit=parts.filter(p=>d.t>=p.a&&d.t<p.b).sort((x,y)=>(x.b-x.a)-(y.b-y.a))[0];if(hit&&!(loop&&same(hit))){playPart(hit);return}const w=cancel();if(d.t<a||d.t>=b)setLoop(false);seek(d.t);if(w)P.playVideo()}};
 $('bar').addEventListener('wheel',e=>{if(!dur)return;if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(e.deltaY>0?1.2:1/1.2,at(e))}else if(Math.abs(e.deltaX)>Math.abs(e.deltaY)){e.preventDefault();setView(view[0]+e.deltaX/$('bar').clientWidth*span(),span())}},{passive:false});
 const mv=e=>{const r=$('map').getBoundingClientRect();setView((e.clientX-r.left)/r.width*dur-span()/2,span())};
 $('map').onpointerdown=e=>{$('map').setPointerCapture(e.pointerId);mv(e)};$('map').onpointermove=e=>{if(e.buttons)mv(e)};
@@ -114,16 +153,16 @@ $('tap').onpointerdown=e=>{if(!e.button)tap()};$('tap').onclick=e=>{if(!e.detail
 const tempo=v=>{if(!dur)return;if(!bpm&&v)beat0=a;bpm=v?clamp(v,30,300):0;if(!bpm)snapOn=false;keep();ui()};
 $('bpm').onchange=e=>tempo(+e.target.value);$('half').onclick=()=>tempo(bpm/2);$('dbl').onclick=()=>tempo(bpm*2);
 $('sig').onchange=e=>{sig=+e.target.value;keep();ui()};$('snap').onchange=e=>{snapOn=e.target.checked;keep();ui()};$('one').onclick=()=>{if(dur&&bpm){beat0=now();keep();ui()}};
-$('gap').onchange=()=>{audio();keep()};$('cv').oninput=e=>put('yt-click',+e.target.value);$('cv').value=get('yt-click',60);
+$('gap').onchange=()=>{audio();keep();ui()};$('tempo').onclick=()=>{$('setup').open=true;$('setup').scrollIntoView({block:'center'})};$('cv').oninput=e=>put('yt-click',+e.target.value);$('cv').value=get('yt-click',60);
 document.querySelectorAll('[data-g]').forEach(x=>x.onclick=()=>{beat0+=+x.dataset.g;keep();ui()});document.querySelectorAll('[data-b]').forEach(x=>x.onclick=()=>bars(+x.dataset.b));
 $('bar').onpointercancel=()=>{if(drag&&drag.m)keep();drag=null;ui()};
 $('open').onsubmit=e=>{e.preventDefault();const v=vid($('link').value);if(v){go(v);$('link').value=''}else $('msg').textContent='That doesn’t look like a YouTube video link.'};
-$('save').onsubmit=e=>{e.preventDefault();if(!dur)return;parts.push({n:$('nm').value.trim()||'Part '+(parts.length+1),a,b});$('nm').value='';keep();ui()};
+$('save').onsubmit=e=>{e.preventDefault();if(!dur)return;const used=parts.map((p,i)=>(p.c??i)%INK.length);let c=INK.findIndex((x,i)=>!used.includes(i));if(c<0)c=parts.length%INK.length;parts.push({n:$('nm').value.trim()||'Part '+(parts.length+1),a,b,c});$('nm').value='';keep();ui()};
 $('play').onclick=toggle;$('loop').onclick=()=>setLoop(!loop);$('back').onclick=()=>dur&&seek(a);
 $('setA').onclick=()=>edge('a',snap(now()));$('setB').onclick=()=>{edge('b',snap(now()));setLoop(true)};
 document.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{const[w,d]=x.dataset.n.split(',');if(!dur)return;const s=bpm&&snapOn?Math.sign(d)*beat():+d;w==='a'?edge('a',Math.min(snap(a+s),b-.2)):edge('b',Math.max(snap(b+s),a+.2))});
 addEventListener('click',e=>{const x=e.target.closest('button');if(x&&e.detail)x.blur()});
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select')||(e.key===' '&&e.target.closest('button')))return;
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest('input,select')||(e.key===' '&&e.target.closest('button,summary')))return;
   const f={' ':toggle,a:()=>$('setA').click(),b:()=>$('setB').click(),l:()=>setLoop(!loop),t:()=>{if(!e.repeat)tap()},z:zoomPart,arrowleft:()=>dur&&seek(Math.max(0,now()-2)),arrowright:()=>dur&&seek(Math.min(dur,now()+2))}[e.key.toLowerCase()];if(f){e.preventDefault();f()}});
 window.onYouTubeIframeAPIReady=()=>{P=new YT.Player('yt',{width:'100%',height:'100%',playerVars:{playsinline:1,rel:0,origin:location.origin},events:{
   onReady:()=>{ready=true;if(want)P.loadVideoById(want)},
